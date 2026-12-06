@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using Player;
 
 public class EnemyVision : MonoBehaviour
 {
@@ -8,7 +9,7 @@ public class EnemyVision : MonoBehaviour
     public float viewDistance = 10f;  // How far the enemy can see
     [Range(0, 180)]
     public float viewAngle = 45f;     // Half of the total FOV (e.g., 45 means a 90-degree cone)
-
+    public GameObject user;
     [Header("Raycast Settings")]
     public LayerMask obstructionMask; // Layers that block vision (e.g., Walls, Obstacles)
 
@@ -21,6 +22,8 @@ public class EnemyVision : MonoBehaviour
     private void Update()
     {
         canSeePlayer = CheckVision();
+
+        if (Player.PlayerMovement.soundlevel > 1){canSeePlayer = true;}
 
         if (canSeePlayer)
         {
