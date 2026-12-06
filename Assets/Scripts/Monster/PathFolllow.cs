@@ -3,25 +3,32 @@ using UnityEngine;
 
 public class PathFolllow : MonoBehaviour
 {
-    [SerializeField] int xPos = 10; //= start position;
-    [SerializeField] int zPos = -12; //= start position;
+    [SerializeField] float xPos; //= start position;
+    [SerializeField] float zPos; //= start position;
     [SerializeField] float yPos; //Monster roam hight
     [SerializeField] GameObject destination;
     [SerializeField] GameObject player;
     [SerializeField] Vector3 playerPos;
     [SerializeField] Vector3 destPos;
-    [SerializeField] int position = 1;
+    [SerializeField] int position = 0;
     [SerializeField] private Rigidbody rb;
     [SerializeField] private float moveSpeed = 2f;
-    private bool routine;
 
+    public Transform parentObject;
+    public GameObject[] childObjects;
+    private bool routine;
+    private bool movingForward = true;
     
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        GetImmediateChildren();
         rb = GetComponent<Rigidbody>();
 
+        xPos = childObjects[0].transform.position.x;
+        zPos = childObjects[0].transform.position.z;
         yPos = transform.position.y;
+
         playerPos = new Vector3(player.transform.position.x, transform.position.y, player.transform.position.z);
 
         destination.transform.position = new Vector3(xPos, yPos, zPos);
@@ -30,14 +37,6 @@ public class PathFolllow : MonoBehaviour
         StartCoroutine(NextDestination());
         routine = true;
     }
-        /**
-        yPos = transform.position.y;
-        playerPos = new Vector3(player.transform.position.x, transform.position.y, player.transform.position.z);
-        destination.transform.position = new Vector3(xPos, yPos, zPos);
-        destPos = new Vector3(destination.transform.position.x, yPos, destination.transform.position.z);
-        StartCoroutine(NextDestination());
-        routine = true;
-        **/
 
     // Update is called once per frame
     void Update()
@@ -49,7 +48,7 @@ public class PathFolllow : MonoBehaviour
             // Stop patrol coroutine if running
             if (routine)
             {
-                StopCoroutine(NextDestination());
+                StopAllCoroutines();
                 routine = false;
             }
 
@@ -100,82 +99,56 @@ public class PathFolllow : MonoBehaviour
                 5f * Time.fixedDeltaTime
             ));
         }
-        /**
-        if(EnemyVision.canSeePlayer)
+    }
+    
+    void GetImmediateChildren()
+    {
+        int count = parentObject.childCount;
+        childObjects = new GameObject[count];
+
+        for (int i = 0; i < count; i++)
         {
-            // startcorroutine if it is stopped
-            if(routine){StopCoroutine(NextDestination());}
-            // updates vector x and z coordinates for player pos
-            playerPos.x = player.transform.position.x;
-            playerPos.z = player.transform.position.z;
-            // rotate to look and move toward target
-            transform.LookAt(playerPos);
-            transform.position = Vector3.MoveTowards(transform.position, playerPos, 0.035f);
+            childObjects[i] = parentObject.GetChild(i).gameObject;
         }
-        else if(!EnemyVision.canSeePlayer)
-        {
-            // startcorroutine if it is stopped
-            if(!routine){StartCoroutine(NextDestination());}
-            // updates destination x and z coordinates
-            destPos.x = destination.transform.position.x;
-            destPos.z = destination.transform.position.z;
-            // rotate to look and move toward target 
-            transform.LookAt(destPos);
-            transform.position = Vector3.MoveTowards(transform.position, destPos, 0.035f);
-        }
-        **/
     }
 
     IEnumerator NextDestination()
     {
-        if (position == 1)
+        while (true)
         {
-            yield return new WaitForSeconds(3);
-            xPos = 10;
-            zPos = -12;
-            destination.transform.position = new Vector3(xPos, yPos, zPos);
-            position += 1;
-        }
-        if (position == 2)
-        {
-            yield return new WaitForSeconds(3);
-            xPos = 30;
-            zPos = -33;
-            destination.transform.position = new Vector3(xPos, yPos, zPos);
-            position += 1;
-        }
-        if (position == 3)
-        {
-            yield return new WaitForSeconds(3);
-            xPos = -30;
-            zPos = -33;
-            destination.transform.position = new Vector3(xPos, yPos, zPos);
-            position += 1;
-        }
-        if (position == 4)
-        {
-            yield return new WaitForSeconds(3);
-            xPos = -30;
-            zPos = 30;
-            destination.transform.position = new Vector3(xPos, yPos, zPos);
-            position += 1;
-        }
-        if (position == 5)
-        {
-            yield return new WaitForSeconds(3);
-            xPos = 0;
-            zPos = 0;
-            destination.transform.position = new Vector3(xPos, yPos, zPos);
-            position += 1;
-        }
-        if (position == 6)
-        {
-            yield return new WaitForSeconds(3);
-            xPos = -10;
-            zPos = -30;
-            destination.transform.position = new Vector3(xPos, yPos, zPos);
-            position = 1;
+            yield return new WaitForSeconds(4);
+
+            // Set destination to the current child position
+            Vector3 waypoint = childObjects[position].transform.position;
+
+            destination.transform.position = new Vector3(
+                waypoint.x,
+                yPos,
+                waypoint.z
+            );
+
+            // Update destination tracking
+            destPos = destination.transform.position;
+
+            // Reverse direction at either end
+            if (position == childObjects.Length - 1)
+            {
+                movingForward = false;
+            }
+            else if (position == 0)
+            {
+                movingForward = true;
+            }
+
+            // Move to the next child
+            if (movingForward)
+            {
+                position++;
+            }
+            else
+            {
+                position--;
+            }
         }
     }
-
 }
