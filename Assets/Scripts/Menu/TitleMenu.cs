@@ -6,7 +6,7 @@ public class MainMenu : MonoBehaviour
 {
     public void StartGame()
     {
-        StartCoroutine(LoadAfterDelay("SampleScene"));
+        StartCoroutine(LoadAfterDelay("MainScene"));
     }
 
     public void OpenSettings()
@@ -16,7 +16,7 @@ public class MainMenu : MonoBehaviour
 
     public void BackToMenu()
     {
-        StartCoroutine(LoadAfterDelay("MainMenu"));
+        StartCoroutine(LoadAfterDelay("TitleMenu"));
     }
 
     public void QuitGame()
