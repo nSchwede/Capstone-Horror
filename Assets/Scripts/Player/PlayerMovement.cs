@@ -1,18 +1,17 @@
 using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     public float moveSpeed;
-
     public float jumpForce;
-
     public float jumpCoolDown;
-
     public float airMult;
-    
+    public float speedmod = 1.0f;
     public bool readyJump = true;
+    public bool sprinting;
 
     [Header("Ground")]
     public float playerHeight;
@@ -20,16 +19,15 @@ public class PlayerMovement : MonoBehaviour
     public LayerMask whatGround;
     public bool grounded;
 
+
     [Header("Keybinds")]
     public KeyCode jumpkey = KeyCode.Space;
+    public KeyCode sprintkey = KeyCode.LeftShift;
 
     public Transform orientation;
-
     float horizontalInput;
     float verticalInput;
-
     Vector3 moveDirection;
-
     public Rigidbody rb;
 
     private void Start()
@@ -71,6 +69,17 @@ public class PlayerMovement : MonoBehaviour
 
             Invoke(nameof(ResetJump), jumpCoolDown);
         }
+        if (Input.GetKey(sprintkey))
+        {
+            speedmod = 1.3f;
+            sprinting = true;
+        }
+        if (Input.GetKeyUp(sprintkey))
+        {
+           speedmod = 1.0f;
+           sprinting = false;
+        }
+        
     }
 
     private void MovePlayer()
@@ -96,9 +105,9 @@ public class PlayerMovement : MonoBehaviour
         Vector3 flatVal = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
 
         // speed limit
-        if(flatVal.magnitude > moveSpeed)
+        if(flatVal.magnitude > (moveSpeed * speedmod))
         {
-            Vector3 limitedVal = flatVal.normalized * moveSpeed;
+            Vector3 limitedVal = flatVal.normalized * moveSpeed * speedmod;
             rb.linearVelocity = new Vector3(limitedVal.x, rb.linearVelocity.y, limitedVal.z);
         }
     }
